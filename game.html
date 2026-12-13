@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>N-Queen Challenge</title>
+<style>
+:root{--bg:#10131f;--panel:#1a2031;--panel2:#232b40;--text:#f4f5fb;--muted:#aab3c8;--accent:#9b8cff;--good:#53d6a0;--bad:#ff7185;--gold:#ffd166}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 15% 10%,#29264c 0,transparent 35%),radial-gradient(circle at 90% 90%,#183a45 0,transparent 30%),var(--bg);color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif;display:flex;justify-content:center;padding:28px 16px}
+.app{width:min(100%,1000px)}header{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}.brand{font-weight:900;letter-spacing:.08em;font-size:14px;color:var(--muted)}.brand span{color:var(--accent)}.tag{font-size:12px;color:var(--muted);border:1px solid #39425a;padding:7px 11px;border-radius:20px}
+h1{font-size:clamp(32px,6vw,54px);line-height:1.02;margin:10px 0}.gradient{background:linear-gradient(90deg,#c6baff,#71e4d0);-webkit-background-clip:text;background-clip:text;color:transparent}.sub{color:var(--muted);line-height:1.6;max-width:650px}.screen{background:linear-gradient(145deg,#1b2235,#151a29);border:1px solid #303951;border-radius:24px;padding:clamp(20px,4vw,34px);box-shadow:0 24px 70px #0005}.hidden{display:none!important}
+.menu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:26px 0}.mode{background:var(--panel2);border:1px solid #3a4560;border-radius:17px;padding:20px;text-align:left;color:var(--text);cursor:pointer;transition:.2s}.mode:hover,.mode.selected{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 0 0 2px #9b8cff22}.mode .emoji{font-size:30px}.mode h3{margin:12px 0 6px}.mode p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+.controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:20px 0}.field{display:flex;flex-direction:column;gap:7px;color:var(--muted);font-size:13px}select,input{background:#111727;color:var(--text);border:1px solid #3a4560;border-radius:10px;padding:11px 13px;font-size:15px;outline:none}button{font:inherit}.btn{border:0;border-radius:12px;padding:12px 19px;font-weight:750;cursor:pointer;transition:.18s}.primary{background:linear-gradient(100deg,#a997ff,#70dccc);color:#141628}.secondary{background:#303951;color:var(--text);border:1px solid #46516b}.ghost{background:transparent;color:var(--muted);border:1px solid #46516b}.btn:hover{filter:brightness(1.1);transform:translateY(-1px)}.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.game-layout{display:grid;grid-template-columns:minmax(280px,1fr) 260px;gap:24px;align-items:start}@media(max-width:760px){.game-layout{grid-template-columns:1fr}.side{order:-1}}
+.board-wrap{background:#101625;padding:12px;border-radius:18px;border:1px solid #303951}.board{display:grid;grid-template-columns:repeat(var(--n),1fr);width:100%;aspect-ratio:1;overflow:hidden;border-radius:9px;user-select:none}.cell{display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer;font-size:clamp(20px,5vw,43px);transition:background .12s}.cell.light{background:#e7dfcf}.cell.dark{background:#78839a}.cell:hover{box-shadow:inset 0 0 0 4px #9b8cff}.cell.attacked{background:#f2a2a9!important}.cell.queen{color:#29223f;text-shadow:0 2px 0 #fff8}.cell.queen::after{content:"";position:absolute;inset:5px;border:2px solid #9b8cff;border-radius:7px;pointer-events:none}.cell.last{box-shadow:inset 0 0 0 4px var(--gold)}
+.side{display:flex;flex-direction:column;gap:13px}.stat{background:var(--panel2);border:1px solid #35405a;border-radius:15px;padding:15px}.stat small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.1em}.stat strong{font-size:25px;display:block;margin-top:5px}.progress{height:8px;background:#101727;border-radius:20px;overflow:hidden;margin-top:10px}.progress>div{height:100%;background:linear-gradient(90deg,#a997ff,#70dccc);width:0;transition:.2s}.turn{font-weight:750;color:var(--gold)}.status{min-height:44px;color:var(--muted);font-size:13px;line-height:1.5}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions .btn{flex:1;padding:10px 12px;font-size:13px}.rules{font-size:12px;color:var(--muted);line-height:1.6}.rules b{color:var(--text)}.modal{position:fixed;inset:0;background:#080b13cc;display:flex;align-items:center;justify-content:center;padding:18px;z-index:5}.modal-card{width:min(100%,430px);background:#1b2235;border:1px solid #48516b;border-radius:22px;padding:28px;text-align:center;box-shadow:0 25px 90px #0009}.modal-card h2{font-size:30px;margin:5px 0 10px}.modal-card p{color:var(--muted);line-height:1.6}.footer{color:#68738c;font-size:11px;text-align:center;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="brand">♛ <span>QUEEN'S</span> QUEST</div><div class="tag">LOGIC • STRATEGY • CHALLENGE</div></header>
+<section id="menu" class="screen">
+  <div class="brand">THE CLASSIC N-QUEENS PUZZLE</div>
+  <h1>Think like a <span class="gradient">Grandmaster.</span></h1>
+  <p class="sub">Place every queen on the chessboard so that no queen can attack another. Complete a board to unlock the next, bigger challenge.</p>
+  <div class="menu-grid">
+    <button class="mode selected" data-mode="computer"><div class="emoji">🤖</div><h3>Play vs Computer</h3><p>Take turns placing queens against the computer. The first to place the final queen wins.</p></button>
+    <button class="mode" data-mode="two"><div class="emoji">👥</div><h3>Two Players</h3><p>Challenge a friend on the same device. Take turns and try to place the final safe queen.</p></button>
+    <button class="mode" data-mode="solo"><div class="emoji">🧠</div><h3>Solo Puzzle</h3><p>Work together with the board and place all N queens. No opponent, just your strategy.</p></button>
+  </div>
+  <div class="controls">
+    <label class="field">Starting board size
+      <select id="startSize"><option value="4">4 × 4 · Beginner</option><option value="5">5 × 5 · Easy</option><option value="6" selected>6 × 6 · Medium</option><option value="7">7 × 7 · Hard</option><option value="8">8 × 8 · Expert</option></select>
+    </label>
+    <label class="field">Player names (optional)
+      <input id="names" placeholder="Player 1, Player 2" maxlength="30">
+    </label>
+  </div>
+  <button id="startBtn" class="btn primary">Start Game →</button>
+</section>
+
+<section id="game" class="screen hidden">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px">
+    <div><div class="brand">QUEEN'S QUEST / <span id="modeLabel">VS COMPUTER</span></div><h2 style="margin:6px 0 0">Level <span id="level">1</span></h2></div>
+    <button class="btn ghost" id="menuBtn">☰ Menu</button>
+  </div>
+  <div class="game-layout">
+    <div class="board-wrap"><div id="board" class="board" style="--n:6"></div></div>
+    <aside class="side">
+      <div class="stat"><small>Board size</small><strong id="boardSize">6 × 6</strong></div>
+      <div class="stat"><small>Queens placed</small><strong><span id="placed">0</span> / <span id="total">6</span></strong><div class="progress"><div id="bar"></div></div></div>
+      <div class="stat"><small>Current turn</small><strong class="turn" id="turn">Player 1</strong></div>
+      <div class="stat"><small>Moves</small><strong id="moves">0</strong></div>
+      <div class="status" id="status" aria-live="polite">Choose an empty square to place your first queen.</div>
+      <div class="actions"><button class="btn secondary" id="restartBtn">↻ Restart</button><button class="btn secondary" id="hintBtn">✦ Hint</button></div>
+      <div class="actions"><button class="btn ghost" id="undoBtn">↶ Undo</button><button class="btn ghost" id="solveBtn">Show solution</button></div>
+      <div class="rules"><b>Rules</b><br>Queens cannot share a row, column, or diagonal. Red squares are under attack. In versus modes, players alternate turns; whoever places the final queen wins.</div>
+    </aside>
+  </div>
+</section>
+<div class="footer">QUEEN'S QUEST · A classic N-Queens strategy game</div>
+</div>
+<div id="modal" class="modal hidden"><div class="modal-card"><div style="font-size:44px" id="modalEmoji">🏆</div><h2 id="modalTitle">Level complete!</h2><p id="modalText"></p><button id="modalBtn" class="btn primary">Next Level →</button><div style="height:8px"></div><button id="modalMenu" class="btn ghost">Back to menu</button></div></div>
+<script>
+const $=id=>document.getElementById(id);
+let mode='computer', n=6, level=1, queens=[], history=[], moves=0, turn=0, names=['Player 1','Player 2'], locked=false;
+document.querySelectorAll('.mode').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.mode').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');mode=b.dataset.mode;}));
+$('startBtn').onclick=()=>{n=+$('startSize').value;level=1;const entered=$('names').value.split(',').map(s=>s.trim()).filter(Boolean);names=[entered[0]||'Player 1',entered[1]||'Player 2'];$('menu').classList.add('hidden');$('game').classList.remove('hidden');$('modeLabel').textContent=mode==='computer'?'VS COMPUTER':mode==='two'?'TWO PLAYERS':'SOLO PUZZLE';newLevel();};
+$('menuBtn').onclick=()=>{ $('game').classList.add('hidden');$('menu').classList.remove('hidden');$('modal').classList.add('hidden');};
+$('restartBtn').onclick=()=>newLevel();
+$('undoBtn').onclick=()=>{if(!history.length||locked)return;const prev=history.pop();queens=prev.queens;turn=prev.turn;moves=Math.max(0,moves-1);render();setStatus('Last move undone.');};
+$('hintBtn').onclick=()=>{const sol=findSolution(n);if(!sol){setStatus('No solution found for this board size.');return;}let col=sol.findIndex((r,c)=>!queens.some(q=>q.r===r&&q.c===c));if(col<0){setStatus('All queens are already placed!');return;}let row=sol[col];setStatus(`Hint: try row ${row+1}, column ${col+1}. This is one valid solution path.`);};
+$('solveBtn').onclick=()=>{const sol=findSolution(n);if(!sol){setStatus('No solution found.');return;}queens=sol.map((r,c)=>({r,c,by:'Hint'}));moves=queens.length;render();setStatus('A valid solution is shown. Restart to play this level.');};
+$('modalMenu').onclick=()=>{$('modal').classList.add('hidden');$('game').classList.add('hidden');$('menu').classList.remove('hidden');};
+$('modalBtn').onclick=()=>{ $('modal').classList.add('hidden');if(mode==='solo'&&n<8){n++;level++;newLevel();}else if(mode!=='solo'&&n<8){n++;level++;newLevel();}else{ $('modalTitle').textContent='You completed the challenge!';$('modalText').textContent='You conquered every board from your starting size up to 8 × 8.';$('modalEmoji').textContent='👑';$('modalBtn').textContent='Play again';$('modalBtn').onclick=()=>{n=+$('startSize').value;level=1;$('modal').classList.add('hidden');newLevel();};$('modal').classList.remove('hidden');}};
+function newLevel(){queens=[];history=[];moves=0;turn=0;locked=false;$('level').textContent=level;$('boardSize').textContent=`${n} × ${n}`;$('total').textContent=n;setStatus(`Level ${level}: place ${n} queens safely on the ${n} × ${n} board.`);render();}
+function safe(r,c,list=queens){return !list.some(q=>q.r===r||q.c===c||Math.abs(q.r-r)===Math.abs(q.c-c));}
+function render(){const board=$('board');board.style.setProperty('--n',n);board.innerHTML='';for(let r=0;r<n;r++)for(let c=0;c<n;c++){const cell=document.createElement('button');cell.className='cell '+((r+c)%2?'dark':'light');cell.setAttribute('aria-label',`Row ${r+1}, column ${c+1}`);const q=queens.find(q=>q.r===r&&q.c===c);if(q){cell.classList.add('queen');cell.textContent='♛';cell.title='Queen';}else if(queens.some(q=>q.r===r||q.c===c||Math.abs(q.r-r)===Math.abs(q.c-c))){cell.classList.add('attacked');}cell.onclick=()=>place(r,c);board.appendChild(cell);} $('placed').textContent=queens.length;$('moves').textContent=moves;$('bar').style.width=(queens.length/n*100)+'%';$('turn').textContent=mode==='solo'?'You':(turn===0?names[0]:(mode==='computer'?'Computer':names[1]));$('undoBtn').disabled=!history.length||locked;}
+function setStatus(s){$('status').textContent=s;}
+function place(r,c){if(locked)return;if(queens.some(q=>q.r===r&&q.c===c)){setStatus('That square already has a queen.');return;}if(!safe(r,c)){setStatus('Not a safe square! A queen would attack another queen. Choose a different square.');return;}history.push({queens:queens.map(q=>({...q})),turn});queens.push({r,c,by:turn===0?names[0]:(mode==='computer'?'Computer':names[1])});moves++;render();if(queens.length===n){if(mode==='solo'){finish('Puzzle solved!','You placed all '+n+' queens safely.');}else{const winner=turn===0?names[0]:(mode==='computer'?'Computer':names[1]);finish(winner+' wins!','The final queen has been placed safely. Great strategy!');}return;}if(mode!=='solo'){turn=1-turn;render();if(mode==='computer'&&turn===1){locked=true;setStatus('Computer is thinking…');setTimeout(computerMove,550);}}else setStatus(`${queens.length} of ${n} queens placed. Keep going!`);}
+function computerMove(){if(!locked)return;let choices=[];for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(safe(r,c))choices.push({r,c});if(!choices.length){locked=false;turn=0;setStatus('The computer has no safe move. You win!');finish('You win!','The computer could not place another safe queen.');return;}const choice=choices[Math.floor(Math.random()*choices.length)];history.push({queens:queens.map(q=>({...q})),turn:1});queens.push({...choice,by:'Computer'});moves++;turn=0;locked=false;render();if(queens.length===n){finish('Computer wins!','The computer placed the final queen. Try another strategy!');}else setStatus('Computer placed a queen. Your turn!');}
+function finish(title,message){locked=true;$('modalEmoji').textContent=title.includes('wins')?'🏆':'✨';$('modalTitle').textContent=title;$('modalText').textContent=message+(n<8?' Complete the next level on a '+(n+1)+' × '+(n+1)+' board.':'');$('modalBtn').textContent=n<8?'Next Level →':'Finish';$('modal').classList.remove('hidden');}
+function findSolution(size){const rows=[],used=new Set(),d1=new Set(),d2=new Set();function dfs(c){if(c===size)return true;for(let r=0;r<size;r++){if(used.has(r)||d1.has(r-c)||d2.has(r+c))continue;rows[c]=r;used.add(r);d1.add(r-c);d2.add(r+c);if(dfs(c+1))return true;used.delete(r);d1.delete(r-c);d2.delete(r+c);}return false;}return dfs(0)?rows:null;}
+render();
+</script>
+</body>
+</html>
